@@ -1,4 +1,5 @@
 import json
+import subprocess
 
 from bench import report
 
@@ -30,7 +31,8 @@ def test_result_rollup_records_reproduction_provenance(tmp_path, monkeypatch):
 
     provenance = json.loads((tmp_path / "results.json").read_text())["provenance"]
     assert provenance["git_sha"]
-    assert provenance["git_branch"] == "paper/temma-short-paper"
+    branch = subprocess.check_output(["git", "branch", "--show-current"], cwd=report.ROOT, text=True).strip()
+    assert provenance["git_branch"] == branch
     assert isinstance(provenance["source_tree_dirty"], bool)
     assert len(provenance["uv_lock_sha256"]) == 64
     assert provenance["python"].startswith("3.12.")

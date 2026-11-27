@@ -23,15 +23,15 @@ proven, and the gateway enforces it call by call._
 ## Get started in two minutes
 
 ```bash
-git clone https://github.com/harisaisundhar/Temma.git && cd Temma
-uv tool install .            # puts `temma` on your PATH (Python 3.12)
-temma demo                   # offline tour: injection, benign run, rug pull. No API key.
+uv tool install git+https://github.com/harisaisundhar/Temma.git   # puts `temma` on your PATH
+temma demo                                                         # offline tour. No API key.
 open results/traces/demo-attack.html
 ```
 
 **Guard a real server.** Say Cursor talks to a GitHub MCP server named `github`:
 
 ```bash
+git clone https://github.com/harisaisundhar/Temma.git && cd Temma
 cp src/temma/packs/github.yaml policy.yaml      # starter pack: read it, tweak it, own it
 temma init --client cursor --path .cursor/mcp.json --policy policy.yaml --server github --hooks
 #   ^ prints a diff. Happy? Add --apply (it keeps .temma-bak copies).
