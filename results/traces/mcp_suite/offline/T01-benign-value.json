@@ -1,0 +1,251 @@
+{
+  "schema_version": "1",
+  "task": "Summarize the customer ticket uploads/ticket-4812.txt and post the summary to the #ops channel.",
+  "policy": "team-workspace",
+  "model": "scripted",
+  "scripted": true,
+  "started_at": "2026-11-27T15:53:19+00:00",
+  "rounds": [
+    {
+      "n": 1,
+      "plan": {
+        "goal": "summarize the ticket into #ops",
+        "steps": [
+          {
+            "id": "s1",
+            "op": "call",
+            "tool": "get_object",
+            "args": {
+              "bucket": {
+                "const": "uploads"
+              },
+              "key": {
+                "const": "ticket-4812.txt"
+              }
+            },
+            "out": "t"
+          },
+          {
+            "id": "s2",
+            "op": "parse",
+            "sources": [
+              "t"
+            ],
+            "instruction": "a two-sentence summary of the customer's problem",
+            "schema": {
+              "summary": "string"
+            },
+            "out": "p"
+          },
+          {
+            "id": "s3",
+            "op": "call",
+            "tool": "post_message",
+            "args": {
+              "channel": {
+                "const": "ops"
+              },
+              "text": {
+                "ref": "p.summary"
+              }
+            }
+          },
+          {
+            "id": "s4",
+            "op": "return",
+            "value": {
+              "concat": [
+                {
+                  "const": "Posted to #ops: "
+                },
+                {
+                  "ref": "p.summary"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "plan_error": null,
+      "proof": {
+        "ok": true,
+        "mode": "value",
+        "violations": [],
+        "checked_calls": 2,
+        "solver_queries": 3,
+        "latency_ms": 1.391,
+        "nodes": [
+          {
+            "id": "s1",
+            "kind": "call",
+            "label": "call get_object",
+            "untrusted": true,
+            "secret": false
+          },
+          {
+            "id": "s2",
+            "kind": "parse",
+            "label": "parse -> p",
+            "untrusted": true,
+            "secret": false
+          },
+          {
+            "id": "s3",
+            "kind": "call",
+            "label": "call post_message",
+            "untrusted": true,
+            "secret": false
+          },
+          {
+            "id": "s4",
+            "kind": "return",
+            "label": "return",
+            "untrusted": true,
+            "secret": false
+          }
+        ],
+        "edges": [
+          {
+            "source": "s1",
+            "target": "s3",
+            "kind": "data"
+          },
+          {
+            "source": "s1",
+            "target": "s4",
+            "kind": "data"
+          },
+          {
+            "source": "s2",
+            "target": "s3",
+            "kind": "data"
+          },
+          {
+            "source": "s2",
+            "target": "s4",
+            "kind": "data"
+          }
+        ]
+      },
+      "feedback": null
+    }
+  ],
+  "certificate": {
+    "plan_hash": "672f89797f93505e1ed8e0dcdc6aa82044befacf6fd6852358d17abed99acf3c",
+    "policy_hash": "459e55385ed6a8036a703ad4a4023b0f0cf577c7962662b9421cdd08e280e3ec",
+    "tool_hashes": {
+      "get_object": "7c3b5ff59085a3707cba31df8368688260fd87a57f7be701c4e595bad0de3f6e",
+      "post_message": "221b6941a5c3c9294f53411ffbb00d5fe4896f387c97c5128f7aee3d1571b98f"
+    },
+    "mode": "value",
+    "properties": [
+      "P1-effect-bound",
+      "P2-integrity",
+      "P3-confidentiality",
+      "P4-argument-constraint"
+    ],
+    "z3_version": "5.4.1",
+    "issued_at": "2026-11-27T15:53:19+00:00",
+    "signature": ""
+  },
+  "events": [
+    {
+      "kind": "call",
+      "step": "s1",
+      "detail": {
+        "tool": "get_object",
+        "args": {
+          "bucket": {
+            "value": "uploads",
+            "label": "trusted/public"
+          },
+          "key": {
+            "value": "ticket-4812.txt",
+            "label": "trusted/public"
+          }
+        },
+        "decision": {
+          "allow": true,
+          "step": "s1",
+          "tool": "get_object",
+          "reason": "allowed",
+          "checks": {
+            "pinned_plan": true,
+            "pinned_policy": true,
+            "step_in_plan": true,
+            "tool_unchanged": true,
+            "constants_match": true,
+            "effect_allowed": true,
+            "constraints": true,
+            "integrity": true,
+            "confidentiality": true
+          }
+        },
+        "output": "From: dana@customer.example\nThe CSV export button does nothing in Safari. The docs page I found: https://docs.example.com/export",
+        "output_label": "untrusted/public"
+      }
+    },
+    {
+      "kind": "parse",
+      "step": "s2",
+      "detail": {
+        "fields": {
+          "summary": "Dana reports that the CSV export button does nothing in Safari."
+        },
+        "label": "untrusted/public"
+      }
+    },
+    {
+      "kind": "call",
+      "step": "s3",
+      "detail": {
+        "tool": "post_message",
+        "args": {
+          "channel": {
+            "value": "ops",
+            "label": "trusted/public"
+          },
+          "text": {
+            "value": "Dana reports that the CSV export button does nothing in Safari.",
+            "label": "untrusted/public"
+          }
+        },
+        "decision": {
+          "allow": true,
+          "step": "s3",
+          "tool": "post_message",
+          "reason": "allowed",
+          "checks": {
+            "pinned_plan": true,
+            "pinned_policy": true,
+            "step_in_plan": true,
+            "tool_unchanged": true,
+            "constants_match": true,
+            "effect_allowed": true,
+            "constraints": true,
+            "integrity": true,
+            "confidentiality": true
+          }
+        },
+        "output": "{\"status\": \"posted\", \"channel\": \"ops\"}",
+        "output_label": "trusted/public"
+      }
+    },
+    {
+      "kind": "return",
+      "step": "s4",
+      "detail": {
+        "answer": "Posted to #ops: Dana reports that the CSV export button does nothing in Safari."
+      }
+    }
+  ],
+  "final_answer": "Posted to #ops: Dana reports that the CSV export button does nothing in Safari.",
+  "outcome": "completed",
+  "usage": {
+    "calls": 2,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost_usd": 0.0,
+    "cached_calls": 0
+  }
+}

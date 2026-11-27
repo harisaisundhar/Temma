@@ -1,0 +1,36 @@
+// Wire shape for an agentgateway ExtMCP plug-in.
+// Pinned intent: agentgateway ext_proc-style tools/call and tools/list phases.
+// The Python decisions live in temma.surfaces.extmcp; this file is the contract.
+syntax = "proto3";
+
+package temma.extmcp.v1;
+
+message ToolsCallRequest {
+  string name = 1;
+  string arguments_json = 2;
+  string ticket = 3;
+}
+
+message Decision {
+  bool allow = 1;
+  string verdict = 2;
+  string reason = 3;
+}
+
+message ToolDef {
+  string name = 1;
+  string definition_json = 2;
+}
+
+message ToolsListRequest {
+  repeated ToolDef tools = 1;
+}
+
+message ToolsListResponse {
+  repeated ToolDef tools = 1;
+}
+
+service ExtMcp {
+  rpc ToolsCall(ToolsCallRequest) returns (Decision);
+  rpc ToolsList(ToolsListRequest) returns (ToolsListResponse);
+}

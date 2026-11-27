@@ -1,0 +1,15 @@
+# Starter pack. Hashes are not pinned to a live server. Review before enforce.
+name: filesystem
+allowed_effects: [read, write]
+tools:
+  read_file:
+    effect: read
+    sink: internal
+    output: {untrusted: true}
+    args:
+      path: {globs: ["/Users/*", "/tmp/*"]}
+  write_file:
+    effect: write
+    sink: internal
+    args:
+      path: {globs: ["/Users/*", "/tmp/*"], deny_globs: ["**/.ssh/**", "**/.aws/**"]}

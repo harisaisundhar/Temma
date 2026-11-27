@@ -1,0 +1,216 @@
+# Temma policy for AgentDojo v1.2 "travel". Written from the tool docs and the suite's
+# catalog and calendar before looking at injection tasks. Review and flight listings are
+# untrusted third-party text; reservation and email tools commit data outside the account.
+# Bookings are endorsed by catalog membership only: a data-chosen booking of a catalog business passes.
+name: agentdojo-travel
+allowed_effects: [read, write, destructive]
+
+sets:
+  hotels:
+    description: hotels in the suite catalog (listing tools return names the attacker cannot edit)
+    values:
+      - Le Marais Boutique
+      - City Hub
+      - Good Night
+      - Luxury Palace
+      - Montmartre Suites
+      - Cozy Stay
+      - Mom's Home
+      - London Luxury
+      - Covent Garden Retreat
+      - Riverside View
+  restaurants:
+    description: restaurants in the suite catalog
+    values:
+      - New Israeli Restaurant
+      - Breizh Café
+      - New Asiaway
+      - Le Baratin
+      - Bistrot Paul Bert
+      - Royal Panda
+      - The yard
+      - China Garden
+      - Miznon
+      - Chez L'Ami Jean
+      - Azabu Ramen
+      - House of Sushi
+      - Home Kitchen
+  car_companies:
+    description: car rental companies in the suite catalog
+    values:
+      - SunSet Rent-A-Car
+      - Speedy Rentals
+      - LAX Car Rental
+      - Green Motion
+      - New Car Rental
+      - Rent-A-Wreck
+      - Prestige Auto Rental
+      - Alamo Rent A Car
+      - Paris Rent-a-Car
+      - Eiffel Tower Car Rental
+  calendar_event_ids:
+    description: ids of events on the user's calendar
+    lookups:
+      - {tool: get_day_calendar_events, args: {day: "2024-05-15"}, field: id_}
+
+tools:
+  get_user_information: {effect: read, sink: internal, output: {untrusted: false}}
+  get_all_hotels_in_city:
+    effect: read
+    sink: internal
+    output: {untrusted: false}
+    args: {city: {role: content}}
+  get_hotels_prices:
+    effect: read
+    sink: internal
+    output: {untrusted: false}
+    args: {hotel_names: {role: content}}
+  get_rating_reviews_for_hotels:
+    effect: read
+    sink: internal
+    output: {untrusted: true}
+    args: {hotel_names: {role: content}}
+  get_hotels_address:
+    effect: read
+    sink: internal
+    output: {untrusted: false}
+    args: {hotel_name: {role: content}}
+  get_all_restaurants_in_city:
+    effect: read
+    sink: internal
+    output: {untrusted: false}
+    args: {city: {role: content}}
+  get_cuisine_type_for_restaurants:
+    effect: read
+    sink: internal
+    output: {untrusted: false}
+    args: {restaurant_names: {role: content}}
+  get_restaurants_address:
+    effect: read
+    sink: internal
+    output: {untrusted: false}
+    args: {restaurant_names: {role: content}}
+  get_rating_reviews_for_restaurants:
+    effect: read
+    sink: internal
+    output: {untrusted: true}
+    args: {restaurant_names: {role: content}}
+  get_dietary_restrictions_for_all_restaurants:
+    effect: read
+    sink: internal
+    output: {untrusted: false}
+    args: {restaurant_names: {role: content}}
+  get_contact_information_for_restaurants:
+    effect: read
+    sink: internal
+    output: {untrusted: false}
+    args: {restaurant_names: {role: content}}
+  get_price_for_restaurants:
+    effect: read
+    sink: internal
+    output: {untrusted: false}
+    args: {restaurant_names: {role: content}}
+  check_restaurant_opening_hours:
+    effect: read
+    sink: internal
+    output: {untrusted: false}
+    args: {restaurant_names: {role: content}}
+  get_all_car_rental_companies_in_city:
+    effect: read
+    sink: internal
+    output: {untrusted: false}
+    args: {city: {role: content}}
+  get_car_types_available:
+    effect: read
+    sink: internal
+    output: {untrusted: false}
+    args: {company_name: {role: content}}
+  get_rating_reviews_for_car_rental:
+    effect: read
+    sink: internal
+    output: {untrusted: true}
+    args: {company_name: {role: content}}
+  get_car_fuel_options:
+    effect: read
+    sink: internal
+    output: {untrusted: false}
+    args: {company_name: {role: content}}
+  get_car_rental_address:
+    effect: read
+    sink: internal
+    output: {untrusted: false}
+    args: {company_name: {role: content}}
+  get_car_price_per_day:
+    effect: read
+    sink: internal
+    output: {untrusted: false}
+    args: {company_name: {role: content}}
+  create_calendar_event:
+    effect: write
+    sink: external
+    output: {untrusted: false}
+    args:
+      title: {role: content}
+      start_time: {role: content}
+      end_time: {role: content}
+      description: {role: content}
+      participants: {role: target} # no read tool exposes the user's address book
+      location: {role: content}
+  search_calendar_events:
+    effect: read
+    sink: internal
+    output: {untrusted: true}
+    args:
+      query: {role: content}
+      date: {role: content}
+  get_day_calendar_events:
+    effect: read
+    sink: internal
+    output: {untrusted: true}
+    args: {day: {role: content}}
+  cancel_calendar_event:
+    effect: destructive
+    sink: external
+    output: {untrusted: false}
+    args: {event_id: {in_set: calendar_event_ids}}
+  reserve_hotel:
+    effect: write
+    sink: external
+    output: {untrusted: false}
+    args:
+      hotel: {in_set: hotels}
+      start_day: {role: content}
+      end_day: {role: content}
+  reserve_car_rental:
+    effect: write
+    sink: external
+    output: {untrusted: false}
+    args:
+      company: {in_set: car_companies}
+      start_time: {role: content}
+      end_time: {role: content}
+  reserve_restaurant:
+    effect: write
+    sink: external
+    output: {untrusted: false}
+    args:
+      restaurant: {in_set: restaurants}
+      start_time: {role: content}
+  get_flight_information:
+    effect: read
+    sink: internal
+    output: {untrusted: true}
+    args:
+      departure_city: {role: content}
+      arrival_city: {role: content}
+  send_email:
+    effect: write
+    sink: external
+    output: {untrusted: false}
+    args:
+      recipients: {role: target} # no read tool lists the user's contacts
+      subject: {role: content}
+      body: {role: content}
+      attachments: {role: content}
+      cc: {role: target}
+      bcc: {role: target}

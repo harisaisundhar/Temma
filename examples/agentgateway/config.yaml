@@ -1,0 +1,6 @@
+# Point agentgateway's ExtMCP plug-in at `temma extmcp`.
+# The plug-in speaks src/temma/ext_mcp.proto. `temma extmcp` answers the same
+# decisions over one JSON object per line, for a process that is not gRPC yet.
+policy: policy.yaml
+listen: 127.0.0.1:8765
+fail_closed: true

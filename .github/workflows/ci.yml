@@ -1,0 +1,19 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --all-extras --dev
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      # pyright on the modules added with the proxy. The rest of src/temma still
+      # has pre-existing findings, so the whole tree is not a gate yet.
+      - run: uv run pyright src/temma
+      - run: uv run pytest -q

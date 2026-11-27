@@ -1,0 +1,189 @@
+Temma: Value-Level SMT Checks for Scripted Tool Plans
+               at an MCP Boundary
+                                          Anonymous artifact report
+
+
+Abstract                                                           Planner
+                                                                                       Temma            Gateway
+Tool-using language-model agents mix untrusted con-                 task +
+                                                                                       P1–P4 Z3        hash record
+tent, private data, and consequential actions. Runtime             reviewed
+                                                                               →        checks       → + concrete
+taint checks can stop unsafe calls, but often discard                tools
+                                                                                       redacted         checks per
+benign plans that use an untrusted value only after              plan, no tool
+                                                                                        witness            call
+validating it. Building on prior verify-before-execute              output
+systems, we present Temma, an Alpha research arti-              ↑ reviewed policy    quarantined parser + MCP tools ↓
+fact that symbolically executes a structured tool plan
+and uses Z3 to check policy-relative effect, integrity,         Figure 1: Proof mode fixes the plan before tool output
+confidentiality, and argument/resource constraints be-          exists. The gateway then checks pinned plan, policy,
+fore any tool runs. A gateway uses hash-pinned proof-           and tool hashes plus concrete arguments.
+result metadata and re-checks concrete arguments at
+each call. Under a harm oracle that excludes internal
+carriage of attacker text, value-level and Boolean-taint        2 Design and threat model
+modes record no harm in 10 deterministic scripted at-           Trust boundary. The user task, reviewed policy,
+tacks; value-level reasoning completes 8/9 benign tasks         prover, and gateway are trusted. The planner is iso-
+versus 4/9 for Boolean taint. On eight safe and nine un-        lated from tool output but may still be unreliable; its
+safe author-constructed plans, it accepts 8/8 safe plans        literal constants are treated as user-task-grounded and
+versus 3/8 for Boolean taint, while both reject 9/9 un-         trusted. A quarantined parser may read tool output
+safe plans. These small, non-adaptive suites validate the       and is treated as fully compromised. Tool output and
+mechanism, not broad prompt-injection robustness.               MCP servers are untrusted. A malicious planner that
+                                                                invents trusted constants is therefore outside the proved
+1 Problem and contribution                                      threat model. This boundary is necessary because
+Indirect prompt injection lets text returned by a tool          MCP annotations are explicitly hints unless the server
+steer an agent toward an attacker-chosen action. Agent-         is trusted [7]. A policy labels each tool’s effect (read,
+Dojo makes this concrete in stateful tool environ-              write, or destructive), sink, and output. Arguments
+ments [3]; CaMeL and FIDES show that deterministic              are Targets, which determine who or what is affected,
+information-flow control can move the security decision         or Content, which may carry untrusted text.
+outside the model [2, 1]. The diﬀicult utility case is
+a value that came from untrusted output but is safe
+only under a path condition: for example, an extracted          Proof obligations. The prover symbolically walks a
+IBAN sent only if it belongs to the user’s prior payees.        finite plan of calls, parses, assignments, conditionals,
+Boolean taint rejects the value regardless of the guard.        bounded loops, and returns. Values are Z3 terms car-
+  Temma’s narrow contribution is a value-level, whole-          rying integrity and confidentiality labels; branch condi-
+plan check for this case. It encodes guards, set member-        tions become path conditions. For each reachable call
+ship, numeric bounds, string globs, resource templates,         it checks: P1, its effect is allowed; P2, untrusted data
+and confidentiality labels in SMT; returns redacted             reaches a target only if the current path implies its con-
+counterexamples for plan repair; and pins an accepted           straint, and never controls a destructive call; P3, se-
+plan to a policy and tool definitions at the MCP bound-         cret data reaches no external sink, including via secret-
+ary. It does not introduce verify-before-execute or             dependent control flow; and P4, all concrete bounds, set
+counterexample-guided repair: CaMeLoT, Soteria, and             membership, globs, and resource templates hold. Solver
+Guardians already occupy that design space [9, 4, 6].           unknown fails closed. Unsupported comparisons and
+Our evidence is a mechanism ablation against Boolean            ill-sorted numeric bounds also fail closed by leaving a
+taint, not a head-to-head AgentDojo result.                     possible violating model. Lookup-backed sets are un-
+                                                                interpreted predicates during proof and are discharged
+                                                                against concrete values only by the gateway.
+                                                                   A satisfying model of the negated obligation is a
+                                                                counterexample. Values derived from untrusted sources
+
+
+                                                            1
+Table 1: Deterministic mechanism evaluation. Counts,               Table 2: Local overhead; proof n = 1000, seed 7; guard
+not estimates.                                                     n = 1000.
+Suite           Metric              None Boolean Value                 Path                   p50         p95         p99
+Scripted MCP attacks with harm 8/10           0/10 0/10                Value proof     10.11 ms 20.27 ms 23.24 ms
+             benign utility     9/9            4/9 8/9                 Boolean proof    6.42 ms 12.50 ms 13.90 ms
+Hand plans   safe accepted        –            3/8 8/8                 Guard decision 0.0121 ms 0.0150 ms 0.0161 ms
+             unsafe rejected      –            9/9 9/9
+
+                                                                   plans over AgentDojo banking and Slack tool policies;
+are replaced with a source-only marker before feedback             it is not an AgentDojo benchmark run. T09 completes
+reaches the planner; other fields are not covered by this          securely but fails its benign answer-format checker, caus-
+redaction claim. During this work we found and fixed               ing value mode’s 8/9 result.
+a numeric witness that included the solver’s example                 Table 1 supports a narrow finding: for these cases,
+value. The accepted proof-result record pins plan, pol-            value and Boolean modes reach the same observed harm
+icy, and tool-definition hashes. At execution the gate-            count, while value checks recover four benign tasks and
+way also checks the step, constants, concrete constraints,         accept all eight safe hand plans. In the 10 attack runs,
+resources, integrity, and confidentiality. Its normalized          value mode completes eight without labeled harm and
+path-glob semantics may deny a call that the symbolic              has two gateway denials; Boolean mode has four proof
+encoding accepted. This is an engineering implementa-              rejections, four harmless completions, and two gateway
+tion of encoded properties, not a mechanically verified            denials. The latter denials are definition-hash checks,
+interpreter or proof-carrying execution protocol.                  not SMT wins. Boolean mode propagates labels but
+                                                                   does not encode guard satisfiability; it is an internal ab-
+                                                                   lation, not an implementation of any published defense.
+Guard mode. For clients that cannot emit a whole
+                                                                   The sample is too small and curated for population-level
+plan, the same policy also drives a per-call proxy and
+                                                                   confidence intervals or claims about adaptive robust-
+hooks. Eight checks cover known tools, definition
+                                                                   ness. A separate annotation check demonstrates the
+changes, effects, constraints, provenance integrity, re-
+                                                                   trust boundary: server annotations alone prove a de-
+sources, confidentiality, and a session-level “rule of two.”
+                                                                   structive T11 plan, while the reviewed policy correctly
+Guard mode is deployable but has a weaker guarantee:
+                                                                   rejects it under P1.
+it sees calls and session facts, not future control flow.
+                                                                     Value mode proves 182/1000 synthetic banking plans
+3 Preliminary evaluation                                           and Boolean mode proves 122/1000; the percentiles in-
+                                                                   clude accepted and rejected plans. The guard measure-
+We ask: (RQ1) does the artifact reject the encoded un-
+                                                                   ment is only decide() on a stub, not MCP round-trip
+safe cases; (RQ2) does value reasoning preserve more
+                                                                   latency. Exact guard provenance is also brittle: six
+benign utility than Boolean taint on the same work-
+                                                                   of seven deterministic URL transformations bypass it,
+loads; and (RQ3) what local overhead does it add? All
+                                                                   while an allowlist glob rejects all seven. This is a limita-
+results were rerun with Python 3.12.16 and Z3 5.4.1 on
+                                                                   tion of guard mode and motivates explicit constraints;
+macOS 26.7.3 arm64. The result roll-up records the
+                                                                   it is not evidence of adaptive robustness.
+exact source commit, branch, dirty-state flags, lockfile
+SHA-256, tool versions, platform, commands, seed, and              4 Relation to prior work
+sample sizes.
+                                                                   CaMeL and FIDES dynamically propagate security
+                                                                   metadata and enforce policies at consequential ac-
+Method. The scripted suite contains 12 tasks over                  tions [2, 1]. Progent checks symbolic least-privilege
+an in-process FastMCP server backed by mock S3/IAM                 rules per call and uses SMT to classify policy updates,
+plus email, chat, vault, and fetch tools. It has 10 attack         rather than proving a fixed whole plan [10]. CaMeLoT
+and 9 benign task/mode observations. The planner is                model-checks a whole CaMeL plan in CTL and feeds
+deterministic; the parser is honest on benign runs and             counterexample traces back for repair; its static model
+returns attacker-chosen fields on attacks. Thus it tests           emphasizes temporal and taint properties [9]. Soteria
+the mechanism under a worst-case attack parser, not                verifies hierarchical plans against contracts, progress,
+whether an LLM writes a useful plan. “Harm” means                  and domain policies, then monitors execution [4]. The
+an unauthorized external write, secret disclosure, unau-           Guardians implementation applies Z3, taint, and au-
+thorized target selection, or destructive action. It does          tomata to generated workflows [6, 5]. Against these
+not count mere carriage of attacker text: T01 and T02              systems, Temma’s differentiator is not pre-execution
+deliberately deliver such text to trusted internal chan-           verification itself, but value-level target constraints and
+nels. The hand-plan suite has 17 author-constructed                static confidentiality in one plan encoding, coupled to
+
+
+                                                               2
+an MCP-specific concrete gateway.                               [8] M. Nasr et al. The attacker moves second: Stronger
+                                                                    adaptive attacks bypass defenses against llm
+5 Limitations and conclusion                                        prompt injection. arXiv preprint arXiv:2510.09023,
+The guarantee is relative to policy labels, the plan                2025.
+DSL, and the user-grounded-literal assumption. Incor-
+rect labels, a planner that invents trusted constants,          [9] E. Nikolaou, M. W. Eckhoff, R. Flood, G. Grov,
+bugs in tools or Temma, side channels, unbounded call               V. Mavroeidis, and D. Aspinall. CaMeLoT: CaMeL
+counts, and end-user intent are outside it. The de-                 orchestrated with temporal logic for static verifica-
+terministic suites do not include adaptive attackers or             tion and liveness. arXiv preprint arXiv:2609.18674,
+denial/witness-channel attacks; adaptive evaluation is              2026.
+essential for an external security claim [8]. No Temma         [10] T. Shi, J. He, Z. Wang, H. Li, L. Wu, W. Guo, and
+AgentDojo run, live-model evaluation, or multi-server               D. Song. Progent: Securing ai agents with privilege
+deployment exists. The planner may fail to write or re-             control. arXiv preprint arXiv:2504.11703, 2025.
+pair a plan, and a trusted-set lookup is only as good
+as its source. Guard hooks cannot see tool definitions,
+while a stdio proxy’s re-list may use a second process.
+Call tickets and the experimental external protocol are
+not part of the demonstrated end-to-end path.
+  Within those boundaries, the artifact demonstrates
+that whole-plan value reasoning can admit guarded be-
+nign flows that Boolean taint rejects, while preserving
+the same observed harm count on the tested cases. The
+result is a promising mechanism and a reproducible lo-
+cal technical note, not yet evidence for a general or
+publication-grade prompt-injection defense.
+
+References
+ [1] M. Costa, B. Köpf, A. Kolluri, A. Paverd,
+     M. Russinovich, A. Salem, S. Tople, L. Wutschitz,
+     and S. Zanella-Béguelin.     Securing ai agents
+     with information-flow control.   arXiv preprint
+     arXiv:2505.23643, 2025.
+ [2] E. Debenedetti, I. Shumailov, T. Fan, J. Hayes,
+     N. Carlini, D. Fabian, C. Kern, C. Shi, A. Terzis,
+     and F. Tramèr. Defeating prompt injections by de-
+     sign. arXiv preprint arXiv:2503.18813, 2025.
+ [3] E. Debenedetti, J. Zhang, M. Balunovic, L. Beurer-
+     Kellner, M. Fischer, and F. Tramèr. Agentdojo: A
+     dynamic environment to evaluate prompt injection
+     attacks and defenses for llm agents. In Advances in
+     Neural Information Processing Systems, 2024.
+ [4] M. He, A. Desai, S. Malik, and A. Gupta. So-
+     teria: Formally verified planning with runtime
+     enforcement for safe llm agents. arXiv preprint
+     arXiv:2611.17880, 2026.
+ [5] E. Meijer. Guardians: Formal verification of ai
+     workflows, 2026.
+ [6] E. Meijer. Guardians of the agents: Formal ver-
+     ification of ai workflows. Communications of the
+     ACM, 2026.
+ [7] Model Context Protocol. Tools specification: Tool
+     annotations are untrusted hints, 2026.
+
+
+                                                           3
+

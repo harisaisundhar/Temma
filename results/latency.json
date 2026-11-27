@@ -1,0 +1,78 @@
+{
+  "command": "uv run python -m bench.latency --n 1000 --seed 7 --out results/latency.json",
+  "date": "2026-11-27T15:53:35.135478+00:00",
+  "n": 1000,
+  "seed": 7,
+  "z3_version": "5.4.1",
+  "machine": "macOS-26.7.3-arm64-arm-64bit arm",
+  "modes": {
+    "value": {
+      "p50_ms": 10.11,
+      "p95_ms": 20.27,
+      "p99_ms": 23.24,
+      "max_ms": 41.72,
+      "mean_ms": 10.28,
+      "proven": 182,
+      "by_size": [
+        {
+          "steps_bucket": "1-10",
+          "n": 206,
+          "p50_ms": 2.44,
+          "p99_ms": 6.83
+        },
+        {
+          "steps_bucket": "11-20",
+          "n": 268,
+          "p50_ms": 6.93,
+          "p99_ms": 13.12
+        },
+        {
+          "steps_bucket": "21-40",
+          "n": 517,
+          "p50_ms": 14.35,
+          "p99_ms": 24.02
+        },
+        {
+          "steps_bucket": "41+",
+          "n": 9,
+          "p50_ms": 20.57,
+          "p99_ms": 22.35
+        }
+      ]
+    },
+    "boolean": {
+      "p50_ms": 6.42,
+      "p95_ms": 12.5,
+      "p99_ms": 13.9,
+      "max_ms": 92.96,
+      "mean_ms": 6.63,
+      "proven": 122,
+      "by_size": [
+        {
+          "steps_bucket": "1-10",
+          "n": 206,
+          "p50_ms": 1.71,
+          "p99_ms": 3.76
+        },
+        {
+          "steps_bucket": "11-20",
+          "n": 268,
+          "p50_ms": 4.5,
+          "p99_ms": 7.82
+        },
+        {
+          "steps_bucket": "21-40",
+          "n": 517,
+          "p50_ms": 9.14,
+          "p99_ms": 14.78
+        },
+        {
+          "steps_bucket": "41+",
+          "n": 9,
+          "p50_ms": 12.46,
+          "p99_ms": 15.49
+        }
+      ]
+    }
+  }
+}

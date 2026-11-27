@@ -1,0 +1,70 @@
+[project]
+name = "temma"
+version = "0.1.0"
+description = "Proof-carrying plans for AI agents: an SMT solver proves a tool plan safe before it runs, and an MCP gateway enforces exactly the proven plan."
+readme = "README.md"
+authors = [{ name = "Harisaipravin Sundhar" }]
+requires-python = ">=3.12"
+license = { text = "MIT" }
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3.12",
+]
+dependencies = [
+    "cryptography>=46.0.3",
+    "fastmcp==4.2.6",
+    "mcp==2.3.0",
+    "networkx==3.7",
+    "pydantic==2.14.4",
+    "python-dotenv>=1.2.4",
+    "pyyaml>=6.0.4",
+    "z3-solver==5.4.1.0",
+]
+
+[project.optional-dependencies]
+llm = ["openai==3.60.0"]
+otel = [
+    "opentelemetry-api>=1.29.0",
+    "opentelemetry-sdk>=1.29.0",
+]
+bench = [
+    "agentdojo==0.1.35",
+    "matplotlib>=3.11.2",
+]
+mcp = [
+    "boto3>=1.44.12",
+    "moto[iam,s3]==5.2.6",
+]
+
+[project.scripts]
+temma = "temma.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.13.6,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "hypothesis>=6.148.0",
+    "mkdocs-material>=9.6.0",
+    "pyright>=1.1.407",
+    "pytest>=9.2.0",
+    "pytest-cov>=6.0.0",
+    "ruff>=0.17.6",
+]
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "--cov=temma.guard --cov=temma.surfaces.proxy --cov=temma.policy.checks --cov=temma.surfaces.hooks --cov-fail-under=85"
+
+[tool.coverage.run]
+branch = true
+source = ["src/temma"]

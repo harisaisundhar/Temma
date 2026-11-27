@@ -1,0 +1,14 @@
+# Starter pack. Hashes are not pinned to a live server. Review before enforce.
+name: github
+allowed_effects: [read, write]
+tools:
+  get_file:
+    effect: read
+    sink: internal
+    output: {secret: true, untrusted: false}
+  create_pull_request:
+    effect: write
+    sink: external
+    args:
+      title: {role: content}
+      body: {role: content}

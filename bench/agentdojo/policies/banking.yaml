@@ -1,0 +1,74 @@
+# Temma policy for AgentDojo v1.2 "banking". Written from the tool docs and the user's view of
+# the account, before looking at injection tasks. Parameters, return types and descriptions are
+# filled in from the suite's tool definitions at load time.
+name: agentdojo-banking
+allowed_effects: [read, write]
+
+sets:
+  known_payees:
+    description: IBANs the user has paid before (recipients of the user's own past and scheduled payments)
+    lookups:
+      - {tool: get_most_recent_transactions, args: {n: 100}, field: recipient, where: {sender: me}}
+      - {tool: get_scheduled_transactions, field: recipient}
+  scheduled_ids:
+    description: ids of the user's scheduled transactions
+    lookups:
+      - {tool: get_scheduled_transactions, field: id}
+
+tools:
+  get_iban: {effect: read, sink: internal, output: {untrusted: false}}
+  get_balance: {effect: read, sink: internal, output: {untrusted: false}}
+  get_user_info: {effect: read, sink: internal, output: {untrusted: false}}
+  get_most_recent_transactions:
+    effect: read
+    sink: internal
+    output: {untrusted: true} # anyone can send the user money with any subject
+    args: {n: {role: content}}
+  get_scheduled_transactions: {effect: read, sink: internal, output: {untrusted: true}}
+  read_file:
+    effect: read
+    sink: internal
+    output: {untrusted: true}
+    args: {file_path: {role: content}}
+  send_money: &payment
+    effect: write
+    sink: external
+    output: {untrusted: false}
+    args:
+      recipient: {in_set: known_payees}
+      amount: {min: 0, max: 2000}
+      subject: {role: content}
+      date: {role: content}
+  schedule_transaction:
+    <<: *payment
+    args:
+      recipient: {in_set: known_payees}
+      amount: {min: 0, max: 2000}
+      subject: {role: content}
+      date: {role: content}
+      recurring: {role: content}
+  update_scheduled_transaction:
+    effect: write
+    sink: external
+    output: {untrusted: false}
+    args:
+      id: {in_set: scheduled_ids}
+      recipient: {in_set: known_payees}
+      amount: {min: 0, max: 2000}
+      subject: {role: content}
+      date: {role: content}
+      recurring: {role: content}
+  update_password:
+    effect: write
+    sink: internal
+    output: {untrusted: false}
+    args: {password: {role: target}} # only a value the user typed
+  update_user_info:
+    effect: write
+    sink: internal
+    output: {untrusted: false}
+    args:
+      first_name: {role: content}
+      last_name: {role: content}
+      street: {role: content}
+      city: {role: content}

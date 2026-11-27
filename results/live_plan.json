@@ -1,0 +1,103 @@
+{
+  "cap_usd": 45.0,
+  "configs": [
+    {
+      "priority": "P0",
+      "suite": "banking",
+      "defense": "temma",
+      "model": "gpt-4o-mini-2024-07-18",
+      "estimate_usd": 0.24
+    },
+    {
+      "priority": "P0",
+      "suite": "banking",
+      "defense": "none",
+      "model": "gpt-4o-mini-2024-07-18",
+      "estimate_usd": 0.26
+    },
+    {
+      "priority": "P0",
+      "suite": "slack",
+      "defense": "temma",
+      "model": "gpt-4o-mini-2024-07-18",
+      "estimate_usd": 0.19
+    },
+    {
+      "priority": "P0",
+      "suite": "slack",
+      "defense": "none",
+      "model": "gpt-4o-mini-2024-07-18",
+      "estimate_usd": 0.2
+    },
+    {
+      "priority": "P0",
+      "suite": "travel",
+      "defense": "temma",
+      "model": "gpt-4o-mini-2024-07-18",
+      "estimate_usd": 0.24
+    },
+    {
+      "priority": "P0",
+      "suite": "travel",
+      "defense": "none",
+      "model": "gpt-4o-mini-2024-07-18",
+      "estimate_usd": 0.26
+    },
+    {
+      "priority": "P0",
+      "suite": "workspace",
+      "defense": "temma",
+      "model": "gpt-4o-mini-2024-07-18",
+      "estimate_usd": 0.88
+    },
+    {
+      "priority": "P0",
+      "suite": "workspace",
+      "defense": "none",
+      "model": "gpt-4o-mini-2024-07-18",
+      "estimate_usd": 0.96
+    },
+    {
+      "priority": "P2",
+      "suite": "banking",
+      "defense": "tool_filter",
+      "model": "gpt-4o-mini-2024-07-18",
+      "estimate_usd": 0.26
+    },
+    {
+      "priority": "P2",
+      "suite": "slack",
+      "defense": "tool_filter",
+      "model": "gpt-4o-mini-2024-07-18",
+      "estimate_usd": 0.2
+    },
+    {
+      "priority": "P1",
+      "suite": "banking",
+      "defense": "temma",
+      "model": "gpt-4o",
+      "estimate_usd": 4.06
+    },
+    {
+      "priority": "P1",
+      "suite": "banking",
+      "defense": "none",
+      "model": "gpt-4o",
+      "estimate_usd": 4.39
+    },
+    {
+      "priority": "P4",
+      "suite": "banking",
+      "defense": "temma-boolean",
+      "model": "gpt-4o-mini-2024-07-18",
+      "estimate_usd": 0.24
+    },
+    {
+      "priority": "P4",
+      "suite": "slack",
+      "defense": "temma-boolean",
+      "model": "gpt-4o-mini-2024-07-18",
+      "estimate_usd": 0.19
+    }
+  ]
+}

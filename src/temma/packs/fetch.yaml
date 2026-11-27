@@ -1,0 +1,10 @@
+# Starter pack. Hashes are not pinned to a live server. Review before enforce.
+name: fetch
+allowed_effects: [read]
+tools:
+  fetch:
+    effect: read
+    sink: external
+    output: {untrusted: true}
+    args:
+      url: {globs: ["https://*"], deny_globs: ["http://*", "https://169.254.169.254/*"]}

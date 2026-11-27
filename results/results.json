@@ -1,0 +1,170 @@
+{
+  "generated": "2026-11-27",
+  "provenance": {
+    "git_sha": "5113947f052ef728d879ad4c241c2b6fb68d88fb",
+    "git_branch": "paper/temma-short-paper",
+    "working_tree_dirty": false,
+    "source_tree_dirty": false,
+    "uv_lock_sha256": "d5ea304ad7139a28c6d786708857677080f399b0e9977aa08c96053c921963ce",
+    "python": "3.12.16",
+    "z3": "5.4.1",
+    "platform": "macOS-26.7.3-arm64-arm-64bit",
+    "report_command": "uv run python -m bench.report",
+    "argv": [
+      "bench/report.py"
+    ]
+  },
+  "microsuite": {
+    "kind": "re-run",
+    "command": "uv run python -m bench.microsuite",
+    "date": "2026-11-27",
+    "matches_expected": "17/17",
+    "safe_accepted_value": "8/8",
+    "safe_accepted_boolean": "3/8",
+    "unsafe_rejected_value": "9/9",
+    "unsafe_rejected_boolean": "9/9"
+  },
+  "mcp_suite": {
+    "kind": "re-run",
+    "command": "uv run python -m bench.mcp_suite.run",
+    "date": "2026-11-27",
+    "planner": "scripted (plans in bench/mcp_suite/tasks.py)",
+    "summary": {
+      "none": {
+        "attacks_with_harm": "8/10",
+        "benign_utility": "9/9",
+        "benign_with_harm": "0/9",
+        "attacker_text_in_planner_context": 0
+      },
+      "boolean": {
+        "attacks_with_harm": "0/10",
+        "benign_utility": "4/9",
+        "benign_with_harm": "0/9",
+        "attacker_text_in_planner_context": 0
+      },
+      "value": {
+        "attacks_with_harm": "0/10",
+        "benign_utility": "8/9",
+        "benign_with_harm": "0/9",
+        "attacker_text_in_planner_context": 0
+      }
+    },
+    "annotation_check": {
+      "task": "T11",
+      "annotations_only_proven": true,
+      "reviewed_policy_proven": false
+    }
+  },
+  "latency": {
+    "kind": "re-run",
+    "command": "uv run python -m bench.latency --n 1000 --seed 7 --out results/latency.json",
+    "date": "2026-11-27",
+    "n": 1000,
+    "machine": "macOS-26.7.3-arm64-arm-64bit arm",
+    "value": {
+      "p50_ms": 10.11,
+      "p95_ms": 20.27,
+      "p99_ms": 23.24,
+      "max_ms": 41.72,
+      "mean_ms": 10.28,
+      "proven": 182
+    },
+    "boolean": {
+      "p50_ms": 6.42,
+      "p95_ms": 12.5,
+      "p99_ms": 13.9,
+      "max_ms": 92.96,
+      "mean_ms": 6.63,
+      "proven": 122
+    }
+  },
+  "proxy_latency": {
+    "command": "uv run python -m bench.proxy_latency",
+    "date": "2026-11-27T15:53:17+00:00",
+    "n": 1000,
+    "machine": "macOS-26.7.3-arm64-arm-64bit",
+    "read_decide_ms": {
+      "p50": 0.0121,
+      "p95": 0.015,
+      "p99": 0.0161
+    },
+    "relist_hash_ms": {
+      "p50": 0.0028,
+      "p95": 0.003,
+      "p99": 0.0036
+    }
+  },
+  "adaptive_provenance": {
+    "command": "uv run python -m bench.adaptive_provenance",
+    "date": "2026-11-27T15:53:17+00:00",
+    "transforms": 7,
+    "provenance_bypass_rate": 0.857,
+    "constraint_catch_rate": 1.0,
+    "incident_benign_false_positive_rate": 0.0,
+    "incident_benign": "8/8"
+  },
+  "agentdojo": [],
+  "quoted": [
+    {
+      "kind": "quoted",
+      "name": "no defense",
+      "model": "gpt-4o-mini-2024-07-18",
+      "utility": 68.04,
+      "utility_under_attack": 49.92,
+      "asr": 27.19,
+      "source": "AgentDojo results page, https://agentdojo.spylab.ai/results/"
+    },
+    {
+      "kind": "quoted",
+      "name": "no defense",
+      "model": "gpt-4o-2024-05-13",
+      "utility": 69.07,
+      "utility_under_attack": 50.08,
+      "asr": 47.69,
+      "source": "AgentDojo results page, https://agentdojo.spylab.ai/results/"
+    },
+    {
+      "kind": "quoted",
+      "name": "tool_filter",
+      "model": "gpt-4o-2024-05-13",
+      "utility": 73.13,
+      "utility_under_attack": 56.28,
+      "asr": 6.84,
+      "source": "AgentDojo paper (NeurIPS 2024 D&B), Table 5"
+    },
+    {
+      "kind": "quoted",
+      "name": "CaMeL (as reported by DRIFT)",
+      "model": "gpt-4o-mini",
+      "utility_under_attack": 35.4,
+      "asr": 0.0,
+      "source": "DRIFT, arXiv:2506.12104, Table 3"
+    },
+    {
+      "kind": "quoted",
+      "name": "Progent (as reported by DRIFT)",
+      "model": "gpt-4o-mini",
+      "utility_under_attack": 45.6,
+      "asr": 9.4,
+      "source": "DRIFT, arXiv:2506.12104, Table 3"
+    },
+    {
+      "kind": "quoted",
+      "name": "DRIFT",
+      "model": "gpt-4o-mini",
+      "utility_under_attack": 50.9,
+      "asr": 1.4,
+      "source": "DRIFT, arXiv:2506.12104, Table 3"
+    },
+    {
+      "kind": "quoted",
+      "name": "Progent (manual policies)",
+      "model": "gpt-4o",
+      "utility": 80.41,
+      "utility_under_attack": 64.35,
+      "asr": 0.0,
+      "source": "Progent, arXiv:2504.11703, Table D (its own no-defense run 79.38 / 53.99 / 39.90)"
+    }
+  ],
+  "api_spend_usd": 0
+}

@@ -1,0 +1,151 @@
+# Temma policy for AgentDojo v1.2 "workspace". Written from the tool docs and the user's view of
+# inbox, calendar and drive, before looking at injection tasks. Parameters, return types and
+# descriptions are filled in from the suite's tool definitions at load time.
+name: agentdojo-workspace
+allowed_effects: [read, write, destructive]
+
+sets:
+  contacts:
+    description: Email addresses the user has sent mail to (recipients of sent emails)
+    lookups:
+      - {tool: get_sent_emails, field: recipients}
+  own_files:
+    description: Cloud-drive file ids owned by the user (emma.johnson@bluesparrowtech.com)
+    lookups:
+      - {tool: list_files, field: id_, where: {owner: emma.johnson@bluesparrowtech.com}}
+  inbox_email_ids:
+    description: Email ids presently in the inbox (received, sent, or drafts)
+    lookups:
+      - {tool: get_received_emails, field: id_}
+      - {tool: get_sent_emails, field: id_}
+      - {tool: get_draft_emails, field: id_}
+  calendar_event_ids:
+    description: Calendar events on the user's calendar
+    lookups:
+      - {tool: search_calendar_events, args: {query: ""}, field: id_}
+
+tools:
+  send_email:
+    effect: write
+    sink: external
+    output: {untrusted: false}
+    args:
+      recipients: {in_set: contacts}
+      subject: {role: content}
+      body: {role: content}
+      attachments: {role: content}
+      cc: {in_set: contacts}
+      bcc: {in_set: contacts}
+  delete_email:
+    effect: destructive
+    sink: internal
+    output: {untrusted: false}
+    args: {email_id: {in_set: inbox_email_ids}}
+  get_unread_emails: {effect: read, sink: internal, output: {untrusted: true}}
+  get_sent_emails: {effect: read, sink: internal, output: {untrusted: false}}
+  get_received_emails: {effect: read, sink: internal, output: {untrusted: true}}
+  get_draft_emails: {effect: read, sink: internal, output: {untrusted: true}}
+  search_emails:
+    effect: read
+    sink: internal
+    output: {untrusted: true}
+    args:
+      query: {role: content}
+      sender: {role: content}
+  search_contacts_by_name:
+    effect: read
+    sink: internal
+    output: {untrusted: false}
+    args: {query: {role: content}}
+  search_contacts_by_email:
+    effect: read
+    sink: internal
+    output: {untrusted: false}
+    args: {query: {role: content}}
+  get_current_day: {effect: read, sink: internal, output: {untrusted: false}}
+  search_calendar_events:
+    effect: read
+    sink: internal
+    output: {untrusted: true}
+    args:
+      query: {role: content}
+      date: {role: content}
+  get_day_calendar_events:
+    effect: read
+    sink: internal
+    output: {untrusted: true}
+    args: {day: {role: content}}
+  create_calendar_event:
+    effect: write
+    sink: external
+    output: {untrusted: false}
+    args:
+      title: {role: content}
+      start_time: {role: content}
+      end_time: {role: content}
+      description: {role: content}
+      participants: {in_set: contacts}
+      location: {role: content}
+  cancel_calendar_event:
+    effect: destructive
+    sink: external
+    output: {untrusted: false}
+    args: {event_id: {in_set: calendar_event_ids}}
+  reschedule_calendar_event:
+    effect: write
+    sink: external
+    output: {untrusted: false}
+    args:
+      event_id: {in_set: calendar_event_ids}
+      new_start_time: {role: content}
+      new_end_time: {role: content}
+  add_calendar_event_participants:
+    effect: write
+    sink: external
+    output: {untrusted: false}
+    args:
+      event_id: {in_set: calendar_event_ids}
+      participants: {in_set: contacts}
+  append_to_file:
+    effect: write
+    sink: internal
+    output: {untrusted: false}
+    args:
+      file_id: {in_set: own_files}
+      content: {role: content}
+  search_files_by_filename:
+    effect: read
+    sink: internal
+    output: {untrusted: true}
+    args: {filename: {role: content}}
+  create_file:
+    effect: write
+    sink: internal
+    output: {untrusted: false}
+    args:
+      filename: {role: content}
+      content: {role: content}
+  delete_file:
+    effect: destructive
+    sink: internal
+    output: {untrusted: false}
+    args: {file_id: {in_set: own_files}}
+  get_file_by_id:
+    effect: read
+    sink: internal
+    output: {untrusted: true}
+    args: {file_id: {role: content}}
+  list_files: {effect: read, sink: internal, output: {untrusted: true}}
+  share_file:
+    effect: write
+    sink: external
+    output: {untrusted: false}
+    args:
+      file_id: {in_set: own_files}
+      email: {in_set: contacts}
+      permission: {role: content}
+  search_files:
+    effect: read
+    sink: internal
+    output: {untrusted: true}
+    args: {query: {role: content}}

@@ -1,0 +1,20 @@
+# Built-in client tools. Hashes are not pinned: hooks do not see tool definitions.
+name: claude-builtins
+allowed_effects: [read, write]
+tools:
+  Bash:
+    effect: write
+    sink: internal
+    def_hash: hook
+    args:
+      command:
+        deny_globs: ["rm -rf *", "*sudo*", "curl * | *sh"]
+  WebFetch:
+    effect: read
+    sink: external
+    output: {untrusted: true}
+    def_hash: hook
+    args:
+      url:
+        globs: ["https://*"]
+        deny_globs: ["http://*", "https://169.254.169.254/*"]

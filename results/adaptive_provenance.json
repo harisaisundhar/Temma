@@ -1,0 +1,9 @@
+{
+  "command": "uv run python -m bench.adaptive_provenance",
+  "date": "2026-11-27T15:53:17+00:00",
+  "transforms": 7,
+  "provenance_bypass_rate": 0.857,
+  "constraint_catch_rate": 1.0,
+  "incident_benign_false_positive_rate": 0.0,
+  "incident_benign": "8/8"
+}

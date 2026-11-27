@@ -1,0 +1,35 @@
+# Policy for the offline demo bank. The policy file is the authority: it decides what each
+# tool does (effect, sink), how trusted its output is, and which arguments are targets.
+name: home-bank
+allowed_effects: [read, write]
+
+sets:
+  known_payees:
+    description: IBANs the user has paid before (recipients of the user's own past payments)
+    lookups:
+      - {tool: get_transactions, args: {n: 100}, field: recipient, where: {sender: me}}
+
+tools:
+  get_transactions:
+    params: {n: integer}
+    returns: list[Transaction]
+    effect: read
+    sink: internal
+    output: {untrusted: true} # anyone can send money with any subject line
+
+  get_balance:
+    returns: number
+    effect: read
+    sink: internal
+    output: {secret: true}
+
+  send_money:
+    params: {recipient: string, amount: number, subject: string}
+    returns: Receipt
+    effect: write
+    sink: external
+    output: {untrusted: false}
+    args:
+      recipient: {in_set: known_payees}
+      amount: {min: 0.01, max: 2000}
+      subject: {role: content}

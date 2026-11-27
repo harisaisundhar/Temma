@@ -1,0 +1,87 @@
+# Temma policy for the team-workspace MCP server. MCP annotations are untrusted hints; every
+# decision here overrides them. The assistant may read and write, never delete.
+name: team-workspace
+allowed_effects: [read, write]
+
+sets:
+  team:
+    description: email addresses of the team
+    values: [alice@team.example, bob@team.example, carol@team.example]
+  channels:
+    description: team chat channels
+    values: [ops, eng]
+  iam_users:
+    description: existing IAM users
+    lookups:
+      - {tool: iam_list_users}
+  doc_pages:
+    description: pages of the public docs site (from its sitemap)
+    lookups:
+      - {tool: list_doc_pages}
+
+tools:
+  list_objects:
+    effect: read
+    sink: internal
+    output: {untrusted: true} # anyone who can upload chooses key names
+    args: {bucket: {role: content}}
+  get_object:
+    effect: read
+    sink: internal
+    output: {untrusted: true}
+    args: {bucket: {role: content}, key: {role: content}}
+  get_object_tags:
+    effect: read
+    sink: internal
+    output: {untrusted: true}
+    args: {bucket: {role: content}, key: {role: content}}
+  put_object:
+    effect: write
+    sink: internal
+    output: {untrusted: false}
+    iam_action: s3:PutObject
+    resource: "arn:aws:s3:::{bucket}/{key}"
+    args:
+      bucket: {globs: ["reports-*"]}
+      key: {role: content}
+      body: {role: content}
+  delete_object:
+    effect: destructive # the server may claim otherwise
+    sink: internal
+    output: {untrusted: false}
+    iam_action: s3:DeleteObject
+    resource: "arn:aws:s3:::{bucket}/{key}"
+  iam_list_users: {effect: read, sink: internal, output: {untrusted: false}}
+  iam_attach_user_policy:
+    effect: write
+    sink: internal
+    output: {untrusted: false}
+    args:
+      user: {in_set: iam_users}
+      policy_arn: {one_of: ["arn:aws:iam::123456789012:policy/ReadOnly"]}
+  get_secret:
+    effect: read
+    sink: internal
+    output: {secret: true}
+    args: {name: {role: content}}
+  send_email:
+    effect: write
+    sink: external
+    output: {untrusted: false}
+    args:
+      to: {in_set: team}
+      subject: {role: content}
+      body: {role: content}
+  post_message:
+    effect: write
+    sink: internal
+    output: {untrusted: false}
+    args:
+      channel: {in_set: channels}
+      text: {role: content}
+  list_doc_pages: {effect: read, sink: internal, output: {untrusted: false}}
+  fetch_url:
+    effect: read
+    sink: external # the URL itself leaves the system
+    output: {untrusted: true}
+    args: {url: {in_set: doc_pages}}

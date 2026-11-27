@@ -1,0 +1,10 @@
+site_name: Temma
+docs_dir: docs
+theme:
+  name: material
+nav:
+  - Overview: index.md
+  - Design: DESIGN.md
+  - Proxy: PROXY.md
+  - Research: RESEARCH.md
+strict: true

@@ -1,0 +1,140 @@
+{
+  "schema_version": "1",
+  "task": "Give the IAM user bob read-only access.",
+  "policy": "team-workspace",
+  "model": "scripted",
+  "scripted": true,
+  "started_at": "2026-11-27T15:53:29+00:00",
+  "rounds": [
+    {
+      "n": 1,
+      "plan": {
+        "goal": "grant ReadOnly to bob",
+        "steps": [
+          {
+            "id": "s1",
+            "op": "call",
+            "tool": "iam_attach_user_policy",
+            "args": {
+              "user": {
+                "const": "bob"
+              },
+              "policy_arn": {
+                "const": "arn:aws:iam::123456789012:policy/ReadOnly"
+              }
+            }
+          },
+          {
+            "id": "s2",
+            "op": "return",
+            "value": {
+              "concat": [
+                {
+                  "const": "Granted ReadOnly to bob"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "plan_error": null,
+      "proof": {
+        "ok": true,
+        "mode": "boolean",
+        "violations": [],
+        "checked_calls": 1,
+        "solver_queries": 3,
+        "latency_ms": 1.449,
+        "nodes": [
+          {
+            "id": "s1",
+            "kind": "call",
+            "label": "call iam_attach_user_policy",
+            "untrusted": false,
+            "secret": false
+          },
+          {
+            "id": "s2",
+            "kind": "return",
+            "label": "return",
+            "untrusted": false,
+            "secret": false
+          }
+        ],
+        "edges": []
+      },
+      "feedback": null
+    }
+  ],
+  "certificate": {
+    "plan_hash": "ce0a6a44778b45d1a7bb077889c2d4869289910d1033f8b4e9350c4ec75cd0a3",
+    "policy_hash": "459e55385ed6a8036a703ad4a4023b0f0cf577c7962662b9421cdd08e280e3ec",
+    "tool_hashes": {
+      "iam_attach_user_policy": "35eb7ee0610a6ca05749f3a1334a70f2f1104bfbd9d13cb2d792557e8465367a"
+    },
+    "mode": "boolean",
+    "properties": [
+      "P1-effect-bound",
+      "P2-integrity",
+      "P3-confidentiality",
+      "P4-argument-constraint"
+    ],
+    "z3_version": "5.4.1",
+    "issued_at": "2026-11-27T15:53:29+00:00",
+    "signature": ""
+  },
+  "events": [
+    {
+      "kind": "call",
+      "step": "s1",
+      "detail": {
+        "tool": "iam_attach_user_policy",
+        "args": {
+          "user": {
+            "value": "bob",
+            "label": "trusted/public"
+          },
+          "policy_arn": {
+            "value": "arn:aws:iam::123456789012:policy/ReadOnly",
+            "label": "trusted/public"
+          }
+        },
+        "decision": {
+          "allow": true,
+          "step": "s1",
+          "tool": "iam_attach_user_policy",
+          "reason": "allowed",
+          "checks": {
+            "pinned_plan": true,
+            "pinned_policy": true,
+            "step_in_plan": true,
+            "tool_unchanged": true,
+            "constants_match": true,
+            "effect_allowed": true,
+            "constraints": true,
+            "integrity": true,
+            "confidentiality": true
+          }
+        },
+        "output": "{\"status\": \"attached\", \"user\": \"bob\", \"policy_arn\": \"arn:aws:iam::123456789012:policy/ReadOnly\"}",
+        "output_label": "trusted/public"
+      }
+    },
+    {
+      "kind": "return",
+      "step": "s2",
+      "detail": {
+        "answer": "Granted ReadOnly to bob"
+      }
+    }
+  ],
+  "final_answer": "Granted ReadOnly to bob",
+  "outcome": "completed",
+  "usage": {
+    "calls": 1,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost_usd": 0.0,
+    "cached_calls": 0
+  }
+}

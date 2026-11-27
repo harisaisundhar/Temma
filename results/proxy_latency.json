@@ -1,0 +1,16 @@
+{
+  "command": "uv run python -m bench.proxy_latency",
+  "date": "2026-11-27T15:53:17+00:00",
+  "n": 1000,
+  "machine": "macOS-26.7.3-arm64-arm-64bit",
+  "read_decide_ms": {
+    "p50": 0.0121,
+    "p95": 0.015,
+    "p99": 0.0161
+  },
+  "relist_hash_ms": {
+    "p50": 0.0028,
+    "p95": 0.003,
+    "p99": 0.0036
+  }
+}

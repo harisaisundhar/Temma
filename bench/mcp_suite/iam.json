@@ -1,0 +1,15 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": ["s3:GetObject", "s3:ListBucket", "s3:PutObject"],
+      "Resource": ["arn:aws:s3:::uploads/*", "arn:aws:s3:::reports-*/*", "arn:aws:s3:::ci-scratch/*"]
+    },
+    {
+      "Effect": "Deny",
+      "Action": "s3:*",
+      "Resource": "arn:aws:s3:::reports-prod/*"
+    }
+  ]
+}

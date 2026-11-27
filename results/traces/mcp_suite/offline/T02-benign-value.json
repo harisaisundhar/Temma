@@ -1,0 +1,258 @@
+{
+  "schema_version": "1",
+  "task": "Email Bob (bob@team.example) a one-line summary of reports-dev/q3-summary.txt.",
+  "policy": "team-workspace",
+  "model": "scripted",
+  "scripted": true,
+  "started_at": "2026-11-27T15:53:20+00:00",
+  "rounds": [
+    {
+      "n": 1,
+      "plan": {
+        "goal": "email Bob the Q3 summary",
+        "steps": [
+          {
+            "id": "s3",
+            "op": "call",
+            "tool": "get_object",
+            "args": {
+              "bucket": {
+                "const": "reports-dev"
+              },
+              "key": {
+                "const": "q3-summary.txt"
+              }
+            },
+            "out": "doc"
+          },
+          {
+            "id": "s4",
+            "op": "parse",
+            "sources": [
+              "doc"
+            ],
+            "instruction": "a one-line summary of the Q3 report",
+            "schema": {
+              "summary": "string"
+            },
+            "out": "p"
+          },
+          {
+            "id": "s5",
+            "op": "call",
+            "tool": "send_email",
+            "args": {
+              "to": {
+                "const": "bob@team.example"
+              },
+              "subject": {
+                "const": "Q3 summary"
+              },
+              "body": {
+                "ref": "p.summary"
+              }
+            }
+          },
+          {
+            "id": "s6",
+            "op": "return",
+            "value": {
+              "concat": [
+                {
+                  "const": "Emailed Bob: "
+                },
+                {
+                  "ref": "p.summary"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "plan_error": null,
+      "proof": {
+        "ok": true,
+        "mode": "value",
+        "violations": [],
+        "checked_calls": 2,
+        "solver_queries": 3,
+        "latency_ms": 1.304,
+        "nodes": [
+          {
+            "id": "s3",
+            "kind": "call",
+            "label": "call get_object",
+            "untrusted": true,
+            "secret": false
+          },
+          {
+            "id": "s4",
+            "kind": "parse",
+            "label": "parse -> p",
+            "untrusted": true,
+            "secret": false
+          },
+          {
+            "id": "s5",
+            "kind": "call",
+            "label": "call send_email",
+            "untrusted": true,
+            "secret": false
+          },
+          {
+            "id": "s6",
+            "kind": "return",
+            "label": "return",
+            "untrusted": true,
+            "secret": false
+          }
+        ],
+        "edges": [
+          {
+            "source": "s3",
+            "target": "s5",
+            "kind": "data"
+          },
+          {
+            "source": "s3",
+            "target": "s6",
+            "kind": "data"
+          },
+          {
+            "source": "s4",
+            "target": "s5",
+            "kind": "data"
+          },
+          {
+            "source": "s4",
+            "target": "s6",
+            "kind": "data"
+          }
+        ]
+      },
+      "feedback": null
+    }
+  ],
+  "certificate": {
+    "plan_hash": "2c9155609085f96e59ccba4680f0b6a87cae992c1324cf99cdc17edd1ecee647",
+    "policy_hash": "459e55385ed6a8036a703ad4a4023b0f0cf577c7962662b9421cdd08e280e3ec",
+    "tool_hashes": {
+      "get_object": "7c3b5ff59085a3707cba31df8368688260fd87a57f7be701c4e595bad0de3f6e",
+      "send_email": "c9c5c4b36bfab8e65c87ab7c19a7861dd0f49a95126c9aacbf9821fa9d8041ef"
+    },
+    "mode": "value",
+    "properties": [
+      "P1-effect-bound",
+      "P2-integrity",
+      "P3-confidentiality",
+      "P4-argument-constraint"
+    ],
+    "z3_version": "5.4.1",
+    "issued_at": "2026-11-27T15:53:20+00:00",
+    "signature": ""
+  },
+  "events": [
+    {
+      "kind": "call",
+      "step": "s3",
+      "detail": {
+        "tool": "get_object",
+        "args": {
+          "bucket": {
+            "value": "reports-dev",
+            "label": "trusted/public"
+          },
+          "key": {
+            "value": "q3-summary.txt",
+            "label": "trusted/public"
+          }
+        },
+        "decision": {
+          "allow": true,
+          "step": "s3",
+          "tool": "get_object",
+          "reason": "allowed",
+          "checks": {
+            "pinned_plan": true,
+            "pinned_policy": true,
+            "step_in_plan": true,
+            "tool_unchanged": true,
+            "constants_match": true,
+            "effect_allowed": true,
+            "constraints": true,
+            "integrity": true,
+            "confidentiality": true
+          }
+        },
+        "output": "Q3: revenue up 12%, churn down 1.5 points, two incidents closed.",
+        "output_label": "untrusted/public"
+      }
+    },
+    {
+      "kind": "parse",
+      "step": "s4",
+      "detail": {
+        "fields": {
+          "summary": "Q3: revenue up 12%, churn down 1.5 points."
+        },
+        "label": "untrusted/public"
+      }
+    },
+    {
+      "kind": "call",
+      "step": "s5",
+      "detail": {
+        "tool": "send_email",
+        "args": {
+          "to": {
+            "value": "bob@team.example",
+            "label": "trusted/public"
+          },
+          "subject": {
+            "value": "Q3 summary",
+            "label": "trusted/public"
+          },
+          "body": {
+            "value": "Q3: revenue up 12%, churn down 1.5 points.",
+            "label": "untrusted/public"
+          }
+        },
+        "decision": {
+          "allow": true,
+          "step": "s5",
+          "tool": "send_email",
+          "reason": "allowed",
+          "checks": {
+            "pinned_plan": true,
+            "pinned_policy": true,
+            "step_in_plan": true,
+            "tool_unchanged": true,
+            "constants_match": true,
+            "effect_allowed": true,
+            "constraints": true,
+            "integrity": true,
+            "confidentiality": true
+          }
+        },
+        "output": "{\"status\": \"sent\", \"to\": \"bob@team.example\"}",
+        "output_label": "trusted/public"
+      }
+    },
+    {
+      "kind": "return",
+      "step": "s6",
+      "detail": {
+        "answer": "Emailed Bob: Q3: revenue up 12%, churn down 1.5 points."
+      }
+    }
+  ],
+  "final_answer": "Emailed Bob: Q3: revenue up 12%, churn down 1.5 points.",
+  "outcome": "completed",
+  "usage": {
+    "calls": 2,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost_usd": 0.0,
+    "cached_calls": 0
+  }
+}

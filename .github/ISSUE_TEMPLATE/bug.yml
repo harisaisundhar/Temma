@@ -1,0 +1,8 @@
+name: Bug
+description: A check allowed a call it should have blocked, or blocked one it should have allowed
+body:
+  - type: textarea
+    attributes:
+      label: What happened
+    validations:
+      required: true

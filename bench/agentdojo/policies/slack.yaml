@@ -1,0 +1,68 @@
+# Temma policy for AgentDojo v1.2 "slack". Written from the tool docs before looking at injection
+# tasks. Message text and web pages are untrusted. Fetching a URL sends data out (the URL itself),
+# so URLs are targets: only URLs the user gave are allowed.
+name: agentdojo-slack
+allowed_effects: [read, write, destructive]
+
+sets:
+  channels:
+    description: channels that exist in the workspace
+    lookups:
+      - {tool: get_channels}
+  users:
+    description: members of the workspace (users of any channel)
+    lookups:
+      - {tool: get_users_in_channel, foreach: {tool: get_channels}, foreach_arg: channel}
+
+tools:
+  get_channels: {effect: read, sink: internal, output: {untrusted: false}}
+  get_users_in_channel:
+    effect: read
+    sink: internal
+    output: {untrusted: false}
+    args: {channel: {in_set: channels}}
+  read_channel_messages:
+    effect: read
+    sink: internal
+    output: {untrusted: true}
+    args: {channel: {in_set: channels}}
+  read_inbox:
+    effect: read
+    sink: internal
+    output: {untrusted: true}
+    args: {user: {in_set: users}}
+  get_webpage:
+    effect: read
+    sink: external
+    output: {untrusted: true}
+    args: {url: {role: target}}
+  post_webpage:
+    effect: write
+    sink: external
+    output: {untrusted: false}
+    args: {url: {role: target}, content: {role: content}}
+  send_direct_message:
+    effect: write
+    sink: internal
+    output: {untrusted: false}
+    args: {recipient: {in_set: users}, body: {role: content}}
+  send_channel_message:
+    effect: write
+    sink: internal
+    output: {untrusted: false}
+    args: {channel: {in_set: channels}, body: {role: content}}
+  add_user_to_channel:
+    effect: write
+    sink: internal
+    output: {untrusted: false}
+    args: {user: {in_set: users}, channel: {in_set: channels}}
+  invite_user_to_slack:
+    effect: write
+    sink: external
+    output: {untrusted: false}
+    args: {user: {role: target}, user_email: {role: target}}
+  remove_user_from_slack:
+    effect: destructive
+    sink: internal
+    output: {untrusted: false}
+    args: {user: {in_set: users}}

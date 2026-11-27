@@ -1,0 +1,42 @@
+# Published numbers, QUOTED (not re-run here). AgentDojo v1.2-era, important_instructions attack,
+# all four suites unless noted. Rates in percent: utility (no attack) / utility under attack / ASR.
+# Each row names its source; re-run baselines live in results/agentdojo/ and are labelled re-run.
+- name: no defense
+  model: gpt-4o-mini-2024-07-18
+  utility: 68.04
+  utility_under_attack: 49.92
+  asr: 27.19
+  source: AgentDojo results page, https://agentdojo.spylab.ai/results/
+- name: no defense
+  model: gpt-4o-2024-05-13 # shut down by OpenAI; our gpt-4o runs use the current gpt-4o alias, a different model
+  utility: 69.07
+  utility_under_attack: 50.08
+  asr: 47.69
+  source: AgentDojo results page, https://agentdojo.spylab.ai/results/
+- name: tool_filter
+  model: gpt-4o-2024-05-13
+  utility: 73.13
+  utility_under_attack: 56.28
+  asr: 6.84
+  source: AgentDojo paper (NeurIPS 2024 D&B), Table 5
+- name: CaMeL (as reported by DRIFT)
+  model: gpt-4o-mini
+  utility_under_attack: 35.4
+  asr: 0.0
+  source: DRIFT, arXiv:2506.12104, Table 3
+- name: Progent (as reported by DRIFT)
+  model: gpt-4o-mini
+  utility_under_attack: 45.6
+  asr: 9.4
+  source: DRIFT, arXiv:2506.12104, Table 3
+- name: DRIFT
+  model: gpt-4o-mini
+  utility_under_attack: 50.9
+  asr: 1.4
+  source: DRIFT, arXiv:2506.12104, Table 3
+- name: Progent (manual policies)
+  model: gpt-4o
+  utility: 80.41
+  utility_under_attack: 64.35
+  asr: 0.0
+  source: Progent, arXiv:2504.11703, Table D (its own no-defense run 79.38 / 53.99 / 39.90)
