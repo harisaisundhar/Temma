@@ -1,6 +1,6 @@
 Temma: Value-Level SMT Checks for Scripted Tool Plans
                at an MCP Boundary
-                                          Anonymous artifact report
+                                      Harisaipravin Sundharavathanam
 
 
 Abstract                                                           Planner
